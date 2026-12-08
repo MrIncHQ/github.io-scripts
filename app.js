@@ -9,7 +9,7 @@
   var PREVIEW_FILE = cfg.previewImage || "preview.png";
   var CACHE_MS = (cfg.cacheMinutes || 30) * 60 * 1000;
   // The key includes the topic settings, so editing them in config.js skips any old cached results.
-  var CACHE_KEY = "scripts-cache-v2:" + USER.toLowerCase() + ":" + JSON.stringify(TOPICS);
+  var CACHE_KEY = "scripts-cache-v3:" + USER.toLowerCase() + ":" + JSON.stringify(TOPICS);
   var PROFILE_URL = "https://github.com/" + encodeURIComponent(USER);
   var API = "https://api.github.com";
 
@@ -78,11 +78,9 @@
     return wanted.some(function (w) { return topics.indexOf(String(w).toLowerCase()) !== -1; });
   }
 
-  function pickFramework(topics) {
-    for (var i = 0; i < FRAMEWORKS.length; i++) {
-      if (topics.indexOf(FRAMEWORKS[i]) !== -1) return FRAMEWORKS[i];
-    }
-    return null;
+  // Every framework topic the repo has, in the order listed in config.js.
+  function pickFrameworks(topics) {
+    return FRAMEWORKS.filter(function (f) { return topics.indexOf(f) !== -1; });
   }
 
   // One request per repo gets every release: the latest one for the Download button,
@@ -138,7 +136,7 @@
             updated: r.pushed_at || r.updated_at,
             fivem: hasTabTopic(t, "fivem"),
             gta6: hasTabTopic(t, "gta6"),
-            framework: pickFramework(t),
+            frameworks: pickFrameworks(t),
             release: results[i].release,
             downloads: results[i].downloads
           };
@@ -198,20 +196,32 @@
 
   // ---------- Rendering ----------
 
+  // Tiles with a zero are hidden, so a new site doesn't advertise "0 stars".
+  function setStat(id, n) {
+    var value = document.getElementById(id);
+    value.textContent = formatNumber(n);
+    value.parentNode.hidden = n === 0;
+  }
+
   function renderStats() {
     var s = state.scripts;
-    var stars = s.reduce(function (sum, x) { return sum + x.stars; }, 0);
+    var sum = function (key) { return s.reduce(function (t, x) { return t + (x[key] || 0); }, 0); };
     var fw = {};
-    s.forEach(function (x) { if (x.framework) fw[x.framework] = true; });
-    document.getElementById("stat-scripts").textContent = s.length;
-    document.getElementById("stat-stars").textContent = formatNumber(stars);
-    document.getElementById("stat-frameworks").textContent = Object.keys(fw).length;
+    s.forEach(function (x) { x.frameworks.forEach(function (f) { fw[f] = true; }); });
+    setStat("stat-scripts", s.length);
+    setStat("stat-stars", sum("stars"));
+    setStat("stat-downloads", sum("downloads"));
+    setStat("stat-frameworks", Object.keys(fw).length);
+    var stats = document.getElementById("stats");
+    stats.hidden = !stats.querySelector(".stat:not([hidden])");
   }
 
   // Framework buttons: only the frameworks used by scripts in the current tab.
   function renderFilters() {
     var present = {};
-    state.scripts.forEach(function (s) { if (s[state.tab] && s.framework) present[s.framework] = true; });
+    state.scripts.forEach(function (s) {
+      if (s[state.tab]) s.frameworks.forEach(function (f) { present[f] = true; });
+    });
     var list = FRAMEWORKS.filter(function (f) { return present[f]; });
 
     if (state.framework !== "all" && !present[state.framework]) state.framework = "all";
@@ -232,9 +242,13 @@
   }
 
   function cardHTML(s) {
-    var pill = s.framework
-      ? '<span class="pill">' + escapeHTML(FRAMEWORK_LABELS[s.framework] || s.framework) + "</span>"
-      : "";
+    var pills = s.frameworks.map(function (f) {
+      return '<span class="pill">' + escapeHTML(FRAMEWORK_LABELS[f] || f) + "</span>";
+    }).join("");
+    // One tag sits beside the name; several go on their own row under it.
+    var many = s.frameworks.length > 1;
+    var head = '<div class="card-head' + (many ? " stacked" : "") + '"><h3 class="card-title">' +
+      escapeHTML(s.name) + "</h3>" + (pills ? '<div class="pills">' + pills + "</div>" : "") + "</div>";
     var desc = s.description
       ? '<p class="card-desc">' + escapeHTML(s.description) + "</p>"
       : '<p class="card-desc empty">No description yet.</p>';
@@ -256,7 +270,7 @@
         '<span class="card-media-fallback">' + escapeHTML(s.name) + "</span>" +
       "</a>" +
       '<div class="card-body">' +
-        '<div class="card-head"><h3 class="card-title">' + escapeHTML(s.name) + "</h3>" + pill + "</div>" +
+        head +
         desc +
         '<p class="card-meta">' + meta.join(" &middot; ") + "</p>" +
         '<div class="card-actions">' +
@@ -284,7 +298,7 @@
     var q = state.query.trim().toLowerCase();
     var inTab = state.scripts.filter(function (s) { return s[state.tab]; });
     var list = inTab.filter(function (s) {
-      if (state.framework !== "all" && s.framework !== state.framework) return false;
+      if (state.framework !== "all" && s.frameworks.indexOf(state.framework) === -1) return false;
       return !q || s.name.toLowerCase().indexOf(q) !== -1 || s.description.toLowerCase().indexOf(q) !== -1;
     }).sort(SORTERS[state.sort] || SORTERS.stars);
 

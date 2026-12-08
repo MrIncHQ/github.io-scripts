@@ -18,7 +18,7 @@ window.SITE_CONFIG = {
     gta6: ["gta6-script"]
   },
 
-  // Framework tags, checked in this order. The first one found on a repo is shown.
+  // Framework tags. A card shows every one the repo has, in this order.
   frameworks: ["esx", "qbcore", "qbox", "standalone"],
 
   // How long GitHub API results are cached in the visitor's browser.
