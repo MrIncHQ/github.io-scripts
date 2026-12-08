@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MrIncHQ.dev | FiveM and GTA 6 Server Scripts</title>
+  <meta name="description" content="Free and open source FiveM and GTA 6 server scripts for ESX, QBCore, Qbox and standalone servers.">
+  <meta name="theme-color" content="#5ec46a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Link previews (Discord, X, etc.). Crawlers don't run JavaScript, so these can't come from config.js:
+       if the site's address changes, update the two URLs below. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MrIncHQ.dev">
+  <meta property="og:title" content="Server scripts that just work">
+  <meta property="og:description" content="Free and open source FiveM and GTA 6 scripts for ESX, QBCore, Qbox and standalone servers.">
+  <meta property="og:url" content="https://mrinchq.github.io/github.io-scripts/">
+  <meta property="og:image" content="https://mrinchq.github.io/github.io-scripts/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#fivem"><span id="logo-name">MrIncHQ</span><span class="logo-suffix" id="logo-suffix">.DEV</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#scripts" data-scroll="scripts">Scripts</a>
+        <a href="#" id="nav-docs">Docs</a>
+        <a href="#" id="nav-github" target="_blank" rel="noopener">GitHub</a>
+        <a href="#" id="nav-discord" target="_blank" rel="noopener">Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-text">
+        <p class="eyebrow">Free and open source</p>
+        <h1>Server scripts that just work</h1>
+        <p class="subline">Drop-in resources for ESX, QBCore, Qbox and standalone servers, with GTA 6 support as it lands.</p>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span class="stat-value" id="stat-scripts">-</span><span class="stat-label">Scripts</span></div>
+        <div class="stat"><span class="stat-value" id="stat-stars">-</span><span class="stat-label">Total stars</span></div>
+        <div class="stat"><span class="stat-value" id="stat-frameworks">-</span><span class="stat-label">Frameworks</span></div>
+      </div>
+    </section>
+
+    <section class="scripts container" id="scripts">
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="fivem" id="tab-fivem" aria-controls="grid">FiveM</button>
+          <button class="tab" role="tab" data-tab="gta6" id="tab-gta6" aria-controls="grid">GTA 6</button>
+        </div>
+        <div class="controls">
+          <label class="search">
+            <span class="visually-hidden">Search scripts</span>
+            <input type="search" id="search" placeholder="Search scripts..." autocomplete="off">
+          </label>
+          <label class="sort">
+            <span class="visually-hidden">Sort by</span>
+            <select id="sort">
+              <option value="stars">Most stars</option>
+              <option value="updated">Recently updated</option>
+              <option value="downloads">Most downloads</option>
+              <option value="name">Name A-Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="filters" class="filters" role="group" aria-label="Filter by framework" hidden></div>
+
+      <div id="status" class="status" role="status" hidden></div>
+      <div id="grid" class="grid" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Hosted on GitHub Pages</span>
+      <a href="#" id="footer-discord" target="_blank" rel="noopener">Join the Discord</a>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
